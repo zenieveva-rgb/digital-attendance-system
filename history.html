@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student History | Neural Interface</title>
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --bg: #030a12;
+            --glass: rgba(0, 242, 255, 0.05);
+        }
+
+        body {
+            background: var(--bg);
+            /* Added a fallback color so it doesn't error out if image is missing */
+            background-image: linear-gradient(rgba(3, 10, 18, 0.8), rgba(3, 10, 18, 0.8)), url('https://via.placeholder.com/1920x1080/030a12/00f2ff?text=Neural+Interface'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+.history-container {
+    width: 90%;
+    height: 80vh;
+    background: var(--glass);
+    border: 1px solid var(--neon);
+    /* Add this line below to satisfy the editor */
+    -webkit-backdrop-filter: blur(15px);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 30px;
+    position: relative;
+    box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);
+}
+
+        .header { 
+            border-bottom: 1px solid var(--neon); 
+            padding-bottom: 15px; 
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            height: 80%;
+        }
+
+        .student-list {
+            border-right: 1px solid rgba(0, 242, 255, 0.2);
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .student-row {
+            padding: 15px;
+            border-bottom: 1px solid rgba(0, 242, 255, 0.1);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .student-row:hover { background: rgba(0, 242, 255, 0.1); text-shadow: 0 0 10px var(--neon); }
+
+        .search-container-history { display: flex; align-items: center; }
+
+        .search-input-history {
+            width: 0; opacity: 0; padding: 8px 0;
+            border: none; border-bottom: 1px solid var(--neon);
+            background: transparent; color: white; outline: none;
+            transition: all 0.5s ease;
+        }
+
+        .search-input-history.active { width: 200px; opacity: 1; padding: 8px 10px; }
+
+        .search-icon-history { cursor: pointer; font-size: 1.4rem; transition: transform 0.5s ease; margin-left: 10px; }
+        .rotate-icon { transform: rotate(360deg); }
+
+        .timeline-popup {
+            display: none; position: absolute;
+            top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            width: 450px; background: rgba(4, 12, 20, 0.98);
+            border: 2px solid var(--neon); padding: 40px;
+            text-align: center; z-index: 100;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s;
+            opacity: 0;
+        }
+        .timeline-popup.show { display: block; transform: translate(-50%, -50%) scale(1); opacity: 1; }
+
+.overlay-history {
+    display: none; 
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.85); 
+    /* Add this line here too */
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    z-index: 9999; 
+    justify-content: center; 
+    align-items: center;
+}
+        .overlay-history.active { display: flex; }
+
+        .auth-popup {
+            background: #060b13; border: 2px solid var(--neon);
+            padding: 40px; width: 320px; border-radius: 20px;
+            text-align: center; transform: scale(0.7) translateY(-50px);
+            opacity: 0; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .overlay-history.active .auth-popup { transform: scale(1) translateY(0); opacity: 1; }
+
+        .auth-input-field {
+            width: 100%; padding: 12px; margin: 20px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: none; border-bottom: 2px solid var(--neon);
+            color: white; text-align: center; font-size: 1.2rem; outline: none;
+        }
+        
+        .close-btn { cursor: pointer; color: var(--neon); font-size: 0.8rem; float: right; }
+    </style>
+</head>
+
+<body>
+    <div class="overlay-history" id="authOverlay" onclick="closeAuthHistory()">
+        <div class="auth-popup" onclick="event.stopPropagation()">
+            <h3 style="color: var(--neon); letter-spacing: 2px;">SECURITY CHECK</h3>
+            <p style="font-size: 0.8rem; opacity: 0.6;">Developer Password Required:</p>
+            <input type="password" id="devPass" placeholder="••••••••" class="auth-input-field">
+            <div style="display: flex; gap: 15px;">
+                <button onclick="closeAuthHistory()" style="flex:1; padding:10px; cursor:pointer; background:#222; color:white; border:none;">CANCEL</button>
+                <button onclick="confirmHistoryDelete()" style="flex:1; padding:10px; cursor:pointer; background:var(--neon); color:#000; font-weight:bold; border:none;">WIPE</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-container">
+        <div class="header">
+            <h2 style="letter-spacing: 3px; margin: 0;">STUDENT HISTORY ARCHIVE</h2>
+            <div class="search-container-history">
+                <input type="text" id="historySearch" class="search-input-history" placeholder="Search student..." onkeyup="filterHistory()">
+                <span class="search-icon-history" onclick="toggleHistorySearch()">🔍</span>
+            </div>
+        </div>
+
+        <div class="history-grid">
+            <div class="student-list" id="studentList"></div>
+            <div id="placeholderText" style="display: flex; align-items: center; justify-content: center; opacity: 0.3; text-align: center;">
+                <p>SELECT A STUDENT RECORD<br>TO DECRYPT DATA TIMELINE</p>
+            </div>
+        </div>
+
+        <div class="timeline-popup" id="timelinePop">
+            <span class="close-btn" onclick="closePop()">[ CLOSE ]</span>
+            <div style="width: 100px; height: 100px; border: 2px solid var(--neon); margin: 0 auto 20px; padding: 5px;">
+                <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <h2 id="pName" style="color: var(--neon); margin: 10px 0;">---</h2>
+            <div style="display:flex; justify-content:space-between; margin:10px 0; border-bottom:1px solid rgba(255,255,255,0.1); padding:5px;">
+                <span>DATE:</span> <span id="pDate">---</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin:10px 0; border-bottom:1px solid rgba(255,255,255,0.1); padding:5px;">
+                <span>TIME:</span> <span id="pTime">---</span>
+            </div>
+            <div style="margin-top: 30px; font-size: 0.8rem; color: var(--neon); border: 1px solid var(--neon); padding: 5px;">
+                ACADEMIC TIMELINE ENCRYPTED // 2026
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let recordToDelete = null;
+        let currentRecords = [];
+
+        function toggleHistorySearch() {
+            const input = document.getElementById('historySearch');
+            const icon = document.querySelector('.search-icon-history');
+            input.classList.toggle('active');
+            icon.classList.add('rotate-icon');
+            setTimeout(() => icon.classList.remove('rotate-icon'), 500);
+            if (input.classList.contains('active')) input.focus();
+        }
+
+        function filterHistory() {
+            const query = document.getElementById('historySearch').value.toLowerCase();
+            const rows = document.querySelectorAll('.student-row');
+            rows.forEach(row => {
+                const name = row.querySelector('strong').innerText.toLowerCase();
+                row.style.display = name.includes(query) ? "block" : "none";
+            });
+        }
+
+        function loadData() {
+            const records = JSON.parse(localStorage.getItem('attendanceRecords') || '[]');
+            currentRecords = records; // Store globally to access by index
+            const list = document.getElementById('studentList');
+            list.innerHTML = '';
+
+            [...records].reverse().forEach((record, index) => {
+                const div = document.createElement('div');
+                div.className = 'student-row';
+                const studentName = record.displayName || record.name || "Unknown Student";
+                const dateString = new Date(record.timestamp).toLocaleDateString();
+
+                // Fixed the onclick by passing the timestamp instead of the whole object string
+                div.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                        <div onclick="openPopByTimestamp(${record.timestamp})" style="flex-grow:1;">
+                            <strong>${studentName}</strong><br>
+                            <small>${dateString}</small>
+                        </div>
+                        <span class="trash-btn-history" style="cursor:pointer; font-size:1.2rem;" onclick="openAuthHistory(event, ${record.timestamp})">🗑️</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function openPopByTimestamp(ts) {
+            const data = currentRecords.find(r => r.timestamp === ts);
+            if(!data) return;
+            
+            document.getElementById('pName').innerText = data.displayName || data.name;
+            document.getElementById('pDate').innerText = new Date(data.timestamp).toLocaleDateString();
+            document.getElementById('pTime').innerText = new Date(data.timestamp).toLocaleTimeString();
+            const pop = document.getElementById('timelinePop');
+            pop.style.display = 'block';
+            setTimeout(() => pop.classList.add('show'), 10);
+        }
+
+        function closePop() {
+            const pop = document.getElementById('timelinePop');
+            pop.classList.remove('show');
+            setTimeout(() => pop.style.display = 'none', 400);
+        }
+
+        function openAuthHistory(event, timestamp) {
+            event.stopPropagation();
+            recordToDelete = timestamp;
+            const overlay = document.getElementById('authOverlay');
+            overlay.style.display = 'flex';
+            setTimeout(() => overlay.classList.add('active'), 10);
+        }
+
+        function closeAuthHistory() {
+            const overlay = document.getElementById('authOverlay');
+            overlay.classList.remove('active');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                document.getElementById('devPass').value = '';
+            }, 400);
+        }
+
+        function confirmHistoryDelete() {
+            if (document.getElementById('devPass').value === "developer123") {
+                let records = JSON.parse(localStorage.getItem('attendanceRecords') || '[]');
+                records = records.filter(r => r.timestamp !== recordToDelete);
+                localStorage.setItem('attendanceRecords', JSON.stringify(records));
+                closeAuthHistory();
+                loadData();
+            } else {
+                alert("ACCESS DENIED!");
+            }
+        }
+
+        window.onfocus = loadData;
+        loadData();
+    </script>
+</body>
+</html>

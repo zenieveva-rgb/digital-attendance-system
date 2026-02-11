@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Access Terminal</title>
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --glass: rgba(6, 38, 46, 0.8);
+            --border: rgba(0, 242, 255, 0.4);
+            --bg-dark: #01080b;
+        }
+
+body {
+            /* Replace 'background.jpg' with your actual image file name */
+            background-image: url('image/login.png'); 
+            background-size: 100% 100%; /* This STRETCHES the image to fit exactly */
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #e0faff;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Main Container */
+        .main-container {
+            width: 450px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 30px; /* Rounded Corners */
+            padding: 40px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 40px rgba(0, 242, 255, 0.1);
+            text-align: center;
+        }
+
+        /* Centered Headers */
+        .title-main {
+            color: var(--neon);
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px var(--neon);
+        }
+
+        .header-label {
+            color: var(--neon);
+            font-size: 1.1rem; /* Big but smaller than main title */
+            letter-spacing: 2px;
+            margin: 30px 0 15px 0;
+            text-transform: uppercase;
+            display: block;
+            opacity: 0.9;
+        }
+
+        .dev-item {
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px; /* Rounded list items */
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid transparent;
+        }
+
+        .dev-item:hover {
+            background: rgba(0, 242, 255, 0.15);
+            border: 1px solid var(--neon);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 5px 15px rgba(0, 242, 255, 0.3);
+        }
+
+        /* POP-UP (MODAL) STYLES */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            width: 400px;
+            background: linear-gradient(145deg, #061d24, #020b0d);
+            border: 1px solid var(--neon);
+            padding: 40px;
+            border-radius: 40px; /* Rounded Pop-up */
+            position: relative;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(0, 242, 255, 0.4);
+            
+            /* ATTRACTIVE ANIMATION: Zoom in with a slight bounce */
+            animation: attractivePop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes attractivePop {
+            0% { transform: scale(0.5) rotate(-5deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px; right: 25px;
+            color: var(--neon);
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: 0.3s;
+        }
+        .close-btn:hover { transform: rotate(90deg); color: #fff; }
+
+        /* CIRCULAR PHOTO BOX */
+        .photo-circle {
+            width: 130px; height: 130px;
+            border: 3px solid var(--neon);
+            border-radius: 50%; /* Perfect Circle */
+            margin: 0 auto 25px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; overflow: hidden;
+            background: #000;
+            box-shadow: 0 0 20px var(--neon);
+        }
+        .photo-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Fixed Info Styling */
+        .info-container {
+            text-align: left;
+            margin-top: 20px;
+        }
+        .info-row {
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0, 242, 255, 0.1);
+        }
+        .label { color: var(--neon); font-size: 0.75rem; text-transform: uppercase; font-weight: bold; }
+        .value { color: #fff; font-size: 0.95rem; display: block; margin-top: 2px; }
+
+        input[type="file"] { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <h1 class="title-main">DEVELOPER ACCESS</h1>
+        
+        <h2 <span class="header-label">Lead Developer</span></h2>
+        <div class="dev-item" onclick="openDev('veva')"><h2>Janzen Veva</h2></div>
+
+        <span class="header-label">Co-Developers</span>
+        <div class="dev-item" onclick="openDev('compas')">John Paul Compas</div>
+        <div class="dev-item" onclick="openDev('cano')">Ellmund Jake Cano</div>
+        <div class="dev-item" onclick="openDev('cabrera')">John Paulo Cabrera</div>
+        <div class="dev-item" onclick="openDev('naz')">Miguel Magistrado Naz</div>
+        <div class="dev-item" onclick="openDev('purogganan')">Jerwin Purogganan</div>
+        <div class="dev-item" onclick="openDev('dele_cruz')">John Cyrus Dele Cruz</div>
+    </div>
+
+    <div id="modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">✕</span>
+            
+            <div class="photo-circle" onclick="triggerFile()">
+                <img id="pfp" src="">
+                <span id="pfpTxt" style="font-size: 0.7rem; color: var(--neon);">UPLOAD</span>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" onchange="savePhoto(event)">
+
+            <div class="info-container">
+                <div class="info-row"><span class="label">Developer Name</span><span id="dName" class="value"></span></div>
+                <div class="info-row"><span class="label">Email Address</span><span id="dEmail" class="value"></span></div>
+                <div class="info-row"><span class="label">Phone Number</span><span id="dPhone" class="value"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentKey = "";
+        
+        // Fixed Information Data
+        const devRegistry = {
+            veva: { name: "Janzen Veva", email: "zenieveva@gmail.com", phone: "09702743269" },
+            compas: { name: "John Paul Compas", email: "compasjohnpaulo@gmail.com", phone: "095105536952" },
+            cano: { name: "Ellmund Jake Cano", email: "allmundc@gmail.com", phone: "09387528599" },
+            cabrera: { name: "John Paulo Cabrera", email: "jpcabrera@gmail.com", phone: "09530795088" },
+            naz: { name: "Miguel Magistrado Naz", email: "nazmiguelk11@gmail.com", phone: "09638179836" },
+            purogganan: { name: "Jerwin Purogganan", email: "puroggananjerwin25@gmail.com", phone: "09916056409" },
+            dele_cruz: { name: "John Cyrus Dele Cruz", email: "johncyrusdelacruz11@gmail.com", phone: "09385987340" }
+        };
+
+        function openDev(key) {
+            currentKey = key;
+            const data = devRegistry[key];
+            
+            document.getElementById('dName').innerText = data.name;
+            document.getElementById('dEmail').innerText = data.email;
+            document.getElementById('dPhone').innerText = data.phone;
+            
+            // Check for saved photo in LocalStorage
+            const savedImg = localStorage.getItem('photo_' + key);
+            const img = document.getElementById('pfp');
+            const txt = document.getElementById('pfpTxt');
+            
+            if(savedImg) {
+                img.src = savedImg; img.style.display = 'block'; txt.style.display = 'none';
+            } else {
+                img.style.display = 'none'; txt.style.display = 'block';
+            }
+
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function triggerFile() { document.getElementById('fileInput').click(); }
+
+        function savePhoto(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                localStorage.setItem('photo_' + currentKey, reader.result);
+                openDev(currentKey); // Refresh to show photo
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+        // --- Inside your Dashboard <script> ---
+
+function updateDashboard() {
+    const records = JSON.parse(localStorage.getItem('attendanceRecords') || '[]');
+    
+    // Calculate weekly (last 5 days)
+    const fiveDays = 5 * 24 * 60 * 60 * 1000;
+    const weeklyRecords = records.filter(r => (Date.now() - r.timestamp) < fiveDays);
+
+    document.getElementById('weeklyCount').innerText = weeklyRecords.length;
+    // ... rest of your daily update logic
+}
+
+// THIS IS THE KEY: It listens for the scan from the login page
+window.addEventListener('storage', (e) => {
+    if (e.key === 'attendanceRecords') {
+        updateDashboard();
+        console.log("New scan detected! Dashboard updated.");
+    }
+});
+
+// Initial load
+updateDashboard();
+    </script>
+</body>
+</html>

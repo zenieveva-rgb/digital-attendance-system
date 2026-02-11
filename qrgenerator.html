@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="qr.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <title>QR Generator</title>
+</head>
+<body>
+    <div class="main-container">
+        <div class="glass-panel">
+            
+            <div class="left-panel">
+                <div class="input-group">
+                    <input type="text" id="lrn" required placeholder=" ">
+                    <label>LRN</label>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="fullname" required placeholder=" ">
+                    <label>Full Name</label>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="gradeSection" required placeholder=" ">
+                    <label>Grade/Section</label>
+                </div>
+                <div class="input-group">
+                    <input type="email" id="gmail" required placeholder=" ">
+                    <label>Gmail</label>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="address" required placeholder=" ">
+                    <label>Address</label>
+                </div>
+                <button class="gen-btn" onclick="generateQR()"><h2>GENERATE QR CODE</h2></button>
+            </div>
+
+            <div class="right-panel">
+                <div id="qrcode"></div>
+                <p id="placeholder-text">QR Code will appear here</p>
+            </div>
+
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+<div class="error-overlay" id="errorOverlay">
+    <div class="error-popup">
+        <div class="error-icon">⚠️</div>
+        <h3>INVALID LRN</h3>
+        <p>The LRN must be exactly 12 numeric digits.</p>
+        <button onclick="closeError()">TRY AGAIN</button>
+    </div>
+</div>
+</html>

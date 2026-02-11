@@ -1,0 +1,144 @@
+body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+    /* Replace with your actual image path */
+    background: url('image/login.png') no-repeat center center/cover;
+}
+
+.glass-panel {
+    display: flex;
+    width: 850px;
+    background: rgba(255, 255, 255, 0.1); /* Transparent */
+    backdrop-filter: blur(15px);          /* Glass effect */
+    border-radius: 20px;
+    border: 2px solid #add8e6;           /* Light Blue Border */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    padding: 40px;
+}
+
+.left-panel {
+    flex: 1;
+    padding-right: 40px;
+}
+
+.right-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-left: 1px solid rgba(173, 216, 230, 0.3);
+}
+
+/* Floating Label Logic */
+.input-group {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px 0;
+    font-size: 16px;
+    color: #fff;
+    border: none;
+    border-bottom: 2px solid #add8e6; /* Blue underline */
+    background: transparent;
+    outline: none;
+    transition: 0.5s;
+}
+
+.input-group label {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    padding: 0;
+    font-size: 16px;
+    color: #add8e6;
+    pointer-events: none;
+    transition: 0.4s;
+}
+
+/* This makes the label fly to the top */
+.input-group input:focus ~ label,
+.input-group input:valid ~ label {
+    top: -20px;
+    left: 0;
+    color: #4fff3c;
+    font-size: 20px;
+}
+
+.gen-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 2px solid #add8e6;
+    color: #add8e6;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.gen-btn:hover {
+    background: #4efa28;
+    color: #fdf5f5;
+}
+
+#qrcode img {
+    border: 5px solid #fff;
+    border-radius: 10px;
+}
+
+#placeholder-text {
+    color: #add8e6;
+    margin-top: 15px;
+}
+#qrcode {
+    background: white; /* Ensure a white background behind the code */
+    padding: 20px;     /* Creates the necessary quiet zone */
+    border-radius: 10px;
+}
+/* Error Popup Styling */
+.error-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+
+.error-popup {
+    background: #1a0a0a;
+    border: 2px solid #ff4d4d;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 0 20px #ff4d4d;
+    /* Fly Animation Start */
+    transform: translateY(-100vh);
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.error-overlay.active { display: flex; }
+.error-overlay.active .error-popup { transform: translateY(0); }
+
+.error-icon { font-size: 3rem; margin-bottom: 10px; }
+.error-popup h3 { color: #ff4d4d; margin: 0; letter-spacing: 2px; }
+.error-popup button {
+    margin-top: 20px;
+    padding: 10px 25px;
+    background: #ff4d4d;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}

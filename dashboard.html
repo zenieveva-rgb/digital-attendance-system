@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Digital Attendance</title>
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --bg-dark: #060b13;
+            --danger: #ff4d4d;
+            --glass: rgba(0, 242, 255, 0.08);
+        }
+
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('image/login.png') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: grid;
+            grid-template-columns: 350px 1fr 300px;
+            gap: 20px;
+            padding: 20px;
+            height: 90vh;
+            overflow: hidden;
+        }
+
+        .panel {
+            border: 1px solid var(--neon-blue);
+            background: var(--glass); 
+            backdrop-filter: blur(12px);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        /* --- Animations --- */
+        @keyframes modalFlyIn {
+            0% { transform: translate(-50%, -30%) scale(0.9); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        @keyframes rotateIcon {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- Header & Search --- */
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .search-container { display: flex; align-items: center; }
+        
+        .search-input {
+            width: 0; opacity: 0; transition: 0.4s ease;
+            background: rgba(255,255,255,0.1); border: 1px solid var(--neon-blue);
+            color: white; padding: 5px; border-radius: 4px; outline: none;
+        }
+
+        .search-input.active { width: 150px; opacity: 1; margin-right: 10px; }
+        .search-icon { cursor: pointer; font-size: 1.2rem; display: inline-block; }
+        .search-icon.animate { animation: rotateIcon 0.5s ease; }
+
+        /* --- Student Items --- */
+        .student-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; margin: 8px 0; background: rgba(255,255,255,0.05);
+            border-radius: 6px; transition: 0.3s; border-left: 3px solid transparent;
+        }
+
+        .student-item:hover { 
+            background: rgba(0, 242, 255, 0.15); 
+            border-left: 3px solid var(--neon-blue);
+        }
+
+        .student-name-link { flex-grow: 1; cursor: pointer; font-weight: 500; }
+        .trash-btn { color: var(--danger); cursor: pointer; opacity: 0.6; transition: 0.3s; }
+        .trash-btn:hover { opacity: 1; transform: scale(1.2); }
+
+        /* --- Modals --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: #0a111a;
+            border: 1px solid var(--neon-blue);
+            padding: 30px;
+            z-index: 100;
+            box-shadow: 0 0 50px rgba(0, 242, 255, 0.4);
+            border-radius: 20px;
+            width: 380px;
+            animation: modalFlyIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0; 
+            width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 99;
+            backdrop-filter: blur(4px);
+        }
+
+        .profile-photo {
+            width: 90px; height: 90px; border-radius: 50%;
+            border: 2px solid var(--neon-blue); margin: 0 auto 20px;
+            background: #111; display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .day-header {
+            color: var(--neon-blue); border-bottom: 1px solid rgba(0,242,255,0.3);
+            margin: 15px 0 10px; padding-bottom: 5px; font-weight: bold;
+        }
+
+        button {
+            background: transparent; border: 1px solid var(--neon-blue);
+            color: var(--neon-blue); padding: 10px 25px; border-radius: 50px;
+            cursor: pointer; transition: 0.3s; margin-top: 15px; width: 100%;
+        }
+
+        button:hover { background: var(--neon-blue); color: #000; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>STUDENT PROFILE</h3>
+            <div class="search-container">
+                <input type="text" id="studentSearch" class="search-input" placeholder="Search name...">
+                <span class="search-icon" onclick="toggleSearch('studentSearch', this)">🔍</span>
+            </div>
+        </div>
+        <div id="studentList"></div>
+    </div>
+
+    <div class="panel" style="text-align: center;">
+        <h2 style="letter-spacing: 2px;">WEEKLY ATTENDANCE</h2>
+        <h1 id="weeklyCount" style="font-size: 5rem; color: var(--neon-blue); cursor: pointer; text-shadow: 0 0 20px var(--neon-blue);">0</h1>
+        <p style="opacity: 0.7;">TOTAL UNIQUE SCANS THIS WEEK</p>
+    </div>
+
+    <div class="panel">
+        <h3>DAILY SCAN</h3>
+        <h2 id="dailyCount" style="color: var(--neon-blue); font-size: 2.5rem;">0</h2>
+        <p>Active Session</p>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeModals()"></div>
+    
+    <div class="modal" id="profileModal">
+        <h3 style="text-align: center; margin-top: 0;">Student Details</h3>
+        <div class="profile-photo">👤</div>
+        <div id="modalContent" style="line-height: 2;"></div>
+        <button onclick="closeModals()">Back to Dashboard</button>
+    </div>
+
+    <div class="modal" id="historyModal" style="width: 450px; max-height: 80vh; overflow-y: auto;">
+        <div class="panel-header">
+            <h3>Weekly Logs</h3>
+            <div class="search-container">
+                <input type="text" id="historySearch" class="search-input" placeholder="Find student..." onkeyup="renderWeeklyHistory(this.value)">
+                <span class="search-icon" onclick="toggleSearch('historySearch', this)">🔍</span>
+            </div>
+        </div>
+        <div id="historyContent"></div>
+        <button onclick="closeModals()">Close History</button>
+    </div>
+
+    <div class="modal" id="deleteModal" style="text-align: center;">
+        <h3 style="color: var(--danger);">Security Check</h3>
+        <p>Enter Password to delete record:</p>
+        <input type="password" id="adminPassword" style="width: 100%; padding: 10px; background: #000; border: 1px solid var(--danger); color: white; border-radius: 5px; margin-bottom: 10px;">
+        <button onclick="confirmDelete()" style="border-color: var(--danger); color: var(--danger);">Confirm Wipe</button>
+    </div>
+
+    <script>
+        let studentToDelete = null;
+        const PASS = "admin123";
+
+        function toggleSearch(id, icon) {
+            const input = document.getElementById(id);
+            input.classList.toggle('active');
+            icon.classList.add('animate');
+            setTimeout(() => icon.classList.remove('animate'), 500);
+            if(input.classList.contains('active')) input.focus();
+        }
+
+        // Logic to extract name from QR format: "Scanned: Student ID: [ID] Name: [Name]"
+        function cleanName(rawString) {
+            if (!rawString) return "Unknown Student";
+            // If the string contains "Name: ", split it and take the part after it
+            if (rawString.includes("Name:")) {
+                return rawString.split("Name:")[1].trim();
+            }
+            // Fallback for your current logic if name isn't in string
+            return rawString.replace('Scanned: Student ID: ', 'ID: ').trim();
+        }
+
+        function updateDashboard() {
+            const records = JSON.parse(localStorage.getItem('attendanceRecords') || '[]');
+            const now = Date.now();
+            const daily = records.filter(r => (now - r.timestamp) < (12 * 60 * 60 * 1000));
+            
+            document.getElementById('dailyCount').innerText = daily.length;
+            document.getElementById('weeklyCount').innerText = records.length;
+
+            const listDiv = document.getElementById('studentList');
+            listDiv.innerHTML = '';
+            
+            daily.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'student-item';
+                div.innerHTML = `
+                    <span class="student-name-link" onclick="showProfile(${s.timestamp})">${s.displayName}</span>
+                    <span class="trash-btn" onclick="openDelete(${s.timestamp})">🗑️</span>
+                `;
+                listDiv.appendChild(div);
+            });
+        }
+
+
+
+        function renderWeeklyHistory(query = '') {
+            const records = JSON.parse(localStorage.getItem('attendanceRecords') || '[]');
+            const container = document.getElementById('historyContent');
+            container.innerHTML = '';
+            
+            const groups = {};
+            records.forEach(r => {
+                const date = new Date(r.timestamp).toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'});
+                if(!groups[date]) groups[date] = [];
+                if(r.displayName.toLowerCase().includes(query.toLowerCase())) groups[date].push(r);
+            });
+
+            for(const [day, list] of Object.entries(groups)) {
+                if(list.length === 0) continue;
+                container.innerHTML += `<div class="day-header">${day}</div>`;
+                list.forEach(s => {
+                    container.innerHTML += `<p style="margin:5px 0; font-size:0.9rem;">• <b>${s.displayName}</b>: Scanned on ${new Date(s.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</p>`;
+                });
+            }
+        }
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        function openDelete(t) { studentToDelete = t; openModal('deleteModal'); }
+        
+        function confirmDelete() {
+            if(document.getElementById('adminPassword').value === PASS) {
+                let r = JSON.parse(localStorage.getItem('attendanceRecords') || '[]');
+                r = r.filter(x => x.timestamp !== studentToDelete);
+                localStorage.setItem('attendanceRecords', JSON.stringify(r));
+                closeModals();
+                updateDashboard();
+            } else { alert("Wrong Password"); }
+        }
+
+        document.getElementById('weeklyCount').onclick = () => {
+            renderWeeklyHistory();
+            openModal('historyModal');
+        };
+
+ window.onload = function() {
+    const raw = localStorage.getItem('recentScan'); // Data from secretaryapp
+    const time = localStorage.getItem('scanTime');
+
+    if (raw) {
+        let records = JSON.parse(localStorage.getItem('attendanceRecords') || '[]');
+        
+        // Parsing the new structured string
+        const dataParts = {};
+        raw.split('|').forEach(part => {
+            const [key, value] = part.split(':');
+            if(key) dataParts[key.trim()] = value ? value.trim() : "N/A";
+        });
+
+        records.push({
+            displayName: dataParts["Name"] || "Unknown",
+            lrn: dataParts["LRN"] || "N/A",
+            grade: dataParts["Grade"] || "N/A",
+            gmail: dataParts["Gmail"] || "N/A",
+            address: dataParts["Address"] || "N/A",
+            timestamp: time ? parseInt(time) : Date.now()
+        });
+
+        localStorage.setItem('attendanceRecords', JSON.stringify(records));
+        localStorage.removeItem('recentScan');
+    }
+    updateDashboard();
+};
+
+function showProfile(time) {
+    const records = JSON.parse(localStorage.getItem('attendanceRecords') || '[]');
+    const s = records.find(r => r.timestamp === time);
+    
+    // Updated Pop-up Content to show LRN instead of just ID
+    document.getElementById('modalContent').innerHTML = `
+        <div style="text-align:left; padding: 10px;">
+            <b>Name:</b> ${s.displayName}<br>
+            <b>LRN:</b> ${s.lrn}<br>
+            <b>Grade:</b> ${s.grade}<br>
+            <b>Scanned At:</b> ${new Date(s.timestamp).toLocaleTimeString()}
+        </div>
+    `;
+    openModal('profileModal');
+}
+    </script>
+</body>
+</html>
